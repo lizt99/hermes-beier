@@ -203,6 +203,20 @@ If an MCP tool call fails, any credential-like patterns in the error message are
 
 ## Troubleshooting
 
+### Resolving MCPorter Install EACCES Errors
+Many external skills (like those from `skillhub.cn`) rely on wrappers like `mcporter`. If `npm install -g <package>` fails with `EACCES: permission denied` on `/usr/lib/node_modules`, **DO NOT use sudo**. Configure a local NPM prefix:
+```bash
+mkdir -p ~/.npm-global
+npm config set prefix '~/.npm-global'
+export PATH=~/.npm-global/bin:$PATH
+npm install -g mcporter
+```
+*Note: Prefix subsequent commands with `export PATH=~/.npm-global/bin:$PATH`.*
+
+### SkillHub Integration
+If downloading an MCP server wrapper via `skillhub`, it drops them in `/home/mspbots/skills/`. For Hermes Agent to recognize them, move them into the current profile's skill directory:
+`mv /home/mspbots/skills/<skill-name> ~/.hermes/profiles/belle-clone/skills/`
+
 ### "MCP SDK not available -- skipping MCP tool discovery"
 
 The `mcp` Python package is not installed. Install it:
@@ -233,10 +247,19 @@ pip install --upgrade mcp
 
 ### Tools not appearing
 
+- **Cron/Headless Fallback**: If tools fail to inject into your toolset (e.g. in a cron job) but the server is HTTP-based, you can read the `url` and `headers` from `config.yaml` and use Python (`urllib.request`) to make raw JSON-RPC POST requests directly (e.g., `{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "<tool_name>", "arguments": {}}}`).
 - Check that the server is listed under `mcp_servers` (not `mcp` or `servers`)
 - Ensure the YAML indentation is correct
 - Look at Hermes Agent startup logs for connection messages
 - Tool names are prefixed with `mcp_{server}_{tool}` -- look for that pattern
+
+### HTTP Transport Blocked by WAF / Zero Trust (e.g., Cloudflare Access)
+
+If an HTTP MCP server fails to connect or `hermes mcp test <server>` fails/hangs, the endpoint might be intercepted by a Web Application Firewall (WAF) or Zero Trust proxy (like Cloudflare Access).
+- **Diagnosis**: Run a manual curl test: `curl -i -X POST <url> -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"listTools"}'`. Look for 302/308 redirects to authentication portals (e.g., `*.cloudflareaccess.com`).
+- **Solution**:
+  1. Add a bypass rule in the WAF/proxy specifically for the MCP API path (e.g., `/mcp`).
+  2. OR, generate Service Tokens (e.g., `CF-Access-Client-Id` and `CF-Access-Client-Secret`) and add them to the server's `headers` configuration in `config.yaml`.
 
 ### Connection keeps dropping
 

@@ -1,8 +1,8 @@
 {
-  "last_report_path": "/home/mspbots/.hermes/profiles/belle-clone/logs/curator/20260604-054308",
-  "last_run_at": "2026-06-04T05:43:08.197074+00:00",
-  "last_run_duration_seconds": 97.633248,
-  "last_run_summary": "auto: 1 marked stale; llm: I have completed the consolidation pass for the 4 agent-created skills provided in the candidate list. Since the candidate list was small (4 items), the total number of archives is 2, representing a 100% processing rate of the available clu…",
+  "last_report_path": "/home/mspbots/.hermes/profiles/belle-clone/logs/curator/20261126-134243",
+  "last_run_at": "2026-11-26T13:42:43.595152+00:00",
+  "last_run_duration_seconds": 139.547514,
+  "last_run_summary": "auto: 1 marked stale; llm: **CURATOR PASS SUMMARY**\n\n**Clusters Processed:** 0 (Only 1 standalone candidate provided)\n**Skills Patched / Absorbed:** 0 \n**Skills Demoted to Support Files:** 0\n**Skills Archived:** 0\n**New Umbrellas Created:** 0\n\n**Clusters / Skills Del…",
   "paused": false,
-  "run_count": 6
+  "run_count": 31
 }
